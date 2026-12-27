@@ -7,6 +7,7 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
+// Saves session results to MySQL. Trajectories and mouse positions stay local.
 public class DatabaseManager : MonoBehaviour
 {
     [Serializable]
@@ -16,6 +17,7 @@ public class DatabaseManager : MonoBehaviour
         public uint port;
     }
 
+    // Snapshot of a finished session, kept in memory so a failed save can be retried.
     class Result
     {
         public string id, shooter;
@@ -25,8 +27,8 @@ public class DatabaseManager : MonoBehaviour
         public (int number, float time, int score)[] shots;
     }
 
-    [SerializeField] SessionManager session;
-    [SerializeField] ShootingController shooting;
+    SessionManager session;
+    ShootingController shooting;
     [SerializeField] TMP_Text statusText;
     [SerializeField] Button retryButton;
 
@@ -34,6 +36,8 @@ public class DatabaseManager : MonoBehaviour
 
     void Awake()
     {
+        session = GetComponent<SessionManager>();
+        shooting = GetComponent<ShootingController>();
         retryButton.gameObject.SetActive(false);
         statusText.text = "";
     }
@@ -56,6 +60,7 @@ public class DatabaseManager : MonoBehaviour
         Save();
     }
 
+    // Also used by the Retry button.
     public async void Save()
     {
         if (pending == null) return;
@@ -79,6 +84,8 @@ public class DatabaseManager : MonoBehaviour
         }
     }
 
+    // Runs on a background thread. The transaction saves everything or nothing, and
+    // INSERT IGNORE makes a retry safe if the earlier attempt did reach the database.
     static void Write(Config c, Result r)
     {
         var builder = new MySqlConnectionStringBuilder

@@ -1375,6 +1375,7 @@ GameObject:
   - component: {fileID: 402820854}
   - component: {fileID: 402820855}
   - component: {fileID: 402820856}
+  - component: {fileID: 402820857}
   m_Layer: 0
   m_Name: Manager
   m_TagString: Untagged
@@ -1411,7 +1412,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ShootingController
   cam: {fileID: 1546113108}
   muzzle: {fileID: 1256848287}
-  target: {fileID: 896607331}
   bulletMarkPrefab: {fileID: 8083928937405304753, guid: 6e209731b4061f340a18c2aef3b40457, type: 3}
   maxShots: 10
 --- !u!114 &402820851
@@ -1426,8 +1426,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d240b646ca29b664aa3e7a2366b504c7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::HudController
-  session: {fileID: 402820852}
-  shooting: {fileID: 402820850}
   stateText: {fileID: 569940282}
   timeText: {fileID: 680337357}
   shotsText: {fileID: 1357511661}
@@ -1449,7 +1447,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 42a5784645bfb9743afbe8ec31f10176, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SessionManager
-  shooting: {fileID: 402820850}
   duration: 60
   restartConfirmPanel: {fileID: 2044384828}
 --- !u!114 &402820853
@@ -1464,8 +1461,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 49a2eddd122e42f48a2058349dafd995, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ReplayController
-  session: {fileID: 402820852}
-  shooting: {fileID: 402820850}
   trailPrefab: {fileID: 6790191118962713590, guid: 10c279e8a0fc9934b885ded5da7b97b3, type: 3}
   panel: {fileID: 43491686}
   analysisCamera: {fileID: 824913570}
@@ -1486,8 +1481,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 95ada69a43d262c47981ea2c48ca358b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DatabaseManager
-  session: {fileID: 402820852}
-  shooting: {fileID: 402820850}
   statusText: {fileID: 373076289}
   retryButton: {fileID: 2051086737}
 --- !u!114 &402820855
@@ -1502,7 +1495,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9328051af4a74394696d1e0048dde0b1, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::UdpListener
-  session: {fileID: 402820852}
   messageText: {fileID: 1367645913}
   defaultPorts: 8d1300008e130000i
 --- !u!114 &402820856
@@ -1517,11 +1509,24 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 699499526745d534ba9d7901fdaf0c34, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::AimController
-  session: {fileID: 402820852}
   cam: {fileID: 1546113108}
-  target: {fileID: 896607331}
   gunPivot: {fileID: 1387146933}
   crosshair: {fileID: 246105093}
+--- !u!114 &402820857
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 402820848}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c91a666fee3b4c34c968e2935c32ad23, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ReportController
+  exportButton: {fileID: 726329441}
+  printButton: {fileID: 862886682}
+  statusText: {fileID: 1332350372}
 --- !u!1 &431468873
 GameObject:
   m_ObjectHideFlags: 0
@@ -2453,6 +2458,7 @@ RectTransform:
   - {fileID: 1754932349}
   - {fileID: 862886681}
   - {fileID: 726329440}
+  - {fileID: 1332350371}
   - {fileID: 2000780756}
   - {fileID: 43491687}
   - {fileID: 373076291}
@@ -2550,9 +2556,9 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 402820853}
-        m_TargetAssemblyTypeName: ReplayController, Assembly-CSharp
-        m_MethodName: OpenAnalysis
+      - m_Target: {fileID: 402820857}
+        m_TargetAssemblyTypeName: ReportController, Assembly-CSharp
+        m_MethodName: ExportCsv
         m_Mode: 1
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
@@ -3169,9 +3175,9 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 402820853}
-        m_TargetAssemblyTypeName: ReplayController, Assembly-CSharp
-        m_MethodName: OpenAnalysis
+      - m_Target: {fileID: 402820857}
+        m_TargetAssemblyTypeName: ReportController, Assembly-CSharp
+        m_MethodName: Print
         m_Mode: 1
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
@@ -4432,6 +4438,145 @@ Transform:
   m_Children: []
   m_Father: {fileID: 1104673520}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1332350370
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1332350371}
+  - component: {fileID: 1332350373}
+  - component: {fileID: 1332350372}
+  m_Layer: 5
+  m_Name: ReportStatTxt
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &1332350371
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1332350370}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 680852036}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 1, y: 0}
+  m_AnchoredPosition: {x: 0, y: 25}
+  m_SizeDelta: {x: 0, y: 50}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &1332350372
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1332350370}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
+  m_Material: {fileID: 0}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_RaycastTarget: 1
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  m_text: Report Status
+  m_TextDirection: 0
+  m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+  m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+  m_fontSharedMaterials: []
+  m_fontMaterial: {fileID: 0}
+  m_fontMaterials: []
+  m_fontColor32:
+    serializedVersion: 2
+    rgba: 4294967295
+  m_fontColor: {r: 1, g: 1, b: 1, a: 1}
+  m_enableVertexGradient: 0
+  m_colorMode: 3
+  m_fontColorGradient:
+    topLeft: {r: 1, g: 1, b: 1, a: 1}
+    topRight: {r: 1, g: 1, b: 1, a: 1}
+    bottomLeft: {r: 1, g: 1, b: 1, a: 1}
+    bottomRight: {r: 1, g: 1, b: 1, a: 1}
+  m_fontColorGradientPreset: {fileID: 0}
+  m_spriteAsset: {fileID: 0}
+  m_tintAllSprites: 0
+  m_StyleSheet: {fileID: 0}
+  m_TextStyleHashCode: -1183493901
+  m_overrideHtmlColors: 0
+  m_faceColor:
+    serializedVersion: 2
+    rgba: 4294967295
+  m_fontSize: 36
+  m_fontSizeBase: 36
+  m_fontWeight: 400
+  m_enableAutoSizing: 0
+  m_fontSizeMin: 18
+  m_fontSizeMax: 72
+  m_fontStyle: 0
+  m_HorizontalAlignment: 1
+  m_VerticalAlignment: 256
+  m_textAlignment: 65535
+  m_characterSpacing: 0
+  m_characterHorizontalScale: 1
+  m_wordSpacing: 0
+  m_lineSpacing: 0
+  m_lineSpacingMax: 0
+  m_paragraphSpacing: 0
+  m_charWidthMaxAdj: 0
+  m_TextWrappingMode: 1
+  m_wordWrappingRatios: 0.4
+  m_overflowMode: 0
+  m_linkedTextComponent: {fileID: 0}
+  parentLinkedComponent: {fileID: 0}
+  m_enableKerning: 0
+  m_ActiveFontFeatures: 6e72656bu
+  m_enableExtraPadding: 0
+  checkPaddingRequired: 0
+  m_isRichText: 1
+  m_EmojiFallbackSupport: 1
+  m_EnableAdvancedText: 0
+  m_parseCtrlCharacters: 1
+  m_isOrthographic: 1
+  m_isCullingEnabled: 0
+  m_horizontalMapping: 0
+  m_verticalMapping: 0
+  m_uvLineOffset: 0
+  m_geometrySortingOrder: 0
+  m_IsTextObjectScaleStatic: 0
+  m_VertexBufferAutoSizeReduction: 0
+  m_useMaxVisibleDescender: 1
+  m_pageToDisplay: 1
+  m_margin: {x: 0, y: 0, z: -2.3865356, w: 0}
+  m_isUsingLegacyAnimationComponent: 0
+  m_isVolumetricText: 0
+  m_hasFontAssetChanged: 0
+  m_baseMaterial: {fileID: 0}
+  m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
+--- !u!222 &1332350373
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1332350370}
+  m_CullTransparentMesh: 1
 --- !u!1 &1355086461
 GameObject:
   m_ObjectHideFlags: 0

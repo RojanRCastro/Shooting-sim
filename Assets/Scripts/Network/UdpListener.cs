@@ -9,19 +9,26 @@ using System.Threading;
 using TMPro;
 using UnityEngine;
 
+// Listens for START, PAUSE, RESUME and END on several local UDP ports.
 public class UdpListener : MonoBehaviour
 {
     [Serializable] class Config { public int[] ports; }
 
-    [SerializeField] SessionManager session;
+    SessionManager session;
     [SerializeField] TMP_Text messageText;
     [SerializeField] int[] defaultPorts = { 5005, 5006 };
 
+    // Thread-safe queues pass data from the receive threads to the main thread.
     readonly ConcurrentQueue<(int port, string text)> messages = new ConcurrentQueue<(int, string)>();
     readonly ConcurrentQueue<string> errors = new ConcurrentQueue<string>();
     readonly List<UdpClient> clients = new List<UdpClient>();
     readonly List<Thread> threads = new List<Thread>();
     volatile bool running;
+
+    void Awake()
+    {
+        session = GetComponent<SessionManager>();
+    }
 
     void OnEnable()
     {
@@ -53,6 +60,7 @@ public class UdpListener : MonoBehaviour
         threads.Clear();
     }
 
+    // udpconfig.json overrides the default ports without rebuilding.
     int[] LoadPorts()
     {
         try

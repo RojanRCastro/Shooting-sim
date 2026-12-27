@@ -4,11 +4,12 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 
+// Turns mouse clicks into shot records and places bulletmarks.
 public class ShootingController : MonoBehaviour
 {
     [SerializeField] Camera cam;
     [SerializeField] Transform muzzle;
-    [SerializeField] TargetBoard target;
+    TargetBoard target;
     [SerializeField] GameObject bulletMarkPrefab;
     [SerializeField] int maxShots = 10;
 
@@ -21,13 +22,20 @@ public class ShootingController : MonoBehaviour
     public float SessionTime { get; set; }
     public event Action<ShotRecord> ShotFired;
 
+    void Awake()
+    {
+        target = FindAnyObjectByType<TargetBoard>();
+    }
+
     void Update()
     {
         var mouse = Mouse.current;
         if (mouse == null || !mouse.leftButton.wasPressedThisFrame) return;
         if (!CanShoot || shots.Count >= maxShots) return;
+        // Clicking a button must not fire a shot.
         if (EventSystem.current != null && EventSystem.current.IsPointerOverGameObject()) return;
 
+        // Cast a ray through the mouse position onto the target plane (no physics colliders).
         Vector2 screen = mouse.position.ReadValue();
         Ray ray = cam.ScreenPointToRay(screen);
         if (!target.Surface.Raycast(ray, out float enter)) return;
@@ -44,11 +52,14 @@ public class ShootingController : MonoBehaviour
         };
         shots.Add(shot);
 
+        // Offset towards the camera so the mark is not hidden inside the target discs.
         Vector3 markPos = impact - target.transform.forward * 0.03f;
         marks.Add(Instantiate(bulletMarkPrefab, markPos, target.transform.rotation));
 
         ShotFired?.Invoke(shot);
     }
+
+    public void SetMarkVisible(int index, bool visible) => marks[index].SetActive(visible);
 
     public void ResetShots()
     {
@@ -56,6 +67,4 @@ public class ShootingController : MonoBehaviour
         marks.Clear();
         shots.Clear();
     }
-    
-    public void SetMarkVisible(int index, bool visible) => marks[index].SetActive(visible);
 }

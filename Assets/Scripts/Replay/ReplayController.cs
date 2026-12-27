@@ -5,10 +5,11 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
+// Local analysis view and replay, available once a session has ended.
 public class ReplayController : MonoBehaviour
 {
-    [SerializeField] SessionManager session;
-    [SerializeField] ShootingController shooting;
+    SessionManager session;
+    ShootingController shooting;
     [SerializeField] LineRenderer trailPrefab;
     [SerializeField] GameObject panel;
     [SerializeField] GameObject analysisCamera;
@@ -20,6 +21,8 @@ public class ReplayController : MonoBehaviour
 
     void Awake()
     {
+        session = GetComponent<SessionManager>();
+        shooting = GetComponent<ShootingController>();
         panel.SetActive(false);
         analysisCamera.SetActive(false);
     }
@@ -69,6 +72,7 @@ public class ReplayController : MonoBehaviour
             shooting.SetMarkVisible(i, false);
         }
 
+        // The clock follows the recorded shot times, so replay keeps the original pacing.
         float end = shots.Count > 0 ? shots[shots.Count - 1].time + travelTime : 0f;
         float clock = 0f;
 

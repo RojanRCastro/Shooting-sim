@@ -3,14 +3,21 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
+// Displays session information. It only reads state and never changes it.
 public class HudController : MonoBehaviour
 {
-    [SerializeField] SessionManager session;
-    [SerializeField] ShootingController shooting;
+    SessionManager session;
+    ShootingController shooting;
 
     [SerializeField] TMP_Text stateText, timeText, shotsText, scoreText, lastShotText;
     [SerializeField] Button startButton, pauseButton, endButton;
     [SerializeField] TMP_Text pauseButtonLabel;
+
+    void Awake()
+    {
+        session = GetComponent<SessionManager>();
+        shooting = GetComponent<ShootingController>();
+    }
 
     void Update()
     {

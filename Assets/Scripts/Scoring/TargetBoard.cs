@@ -1,6 +1,8 @@
 using System;
 using UnityEngine;
 
+// Builds the circle target from its zone list and scores impacts against the same list,
+// so what is drawn always matches what is scored.
 public class TargetBoard : MonoBehaviour
 {
     [Serializable]
@@ -23,6 +25,7 @@ public class TargetBoard : MonoBehaviour
         new Zone { radius = 1.00f, points = 2,  color = Color.white },
     };
 
+    public System.Collections.Generic.IReadOnlyList<Zone> Zones => zones;
     public Plane Surface => new Plane(-transform.forward, transform.position);
 
     void Awake()
@@ -45,6 +48,8 @@ public class TargetBoard : MonoBehaviour
         }
     }
 
+    // Score by distance from the centre in the board's local space. A point on a boundary
+    // gets the higher score.
     public int ScoreAt(Vector3 worldPoint)
     {
         Vector3 local = transform.InverseTransformPoint(worldPoint);

@@ -1,11 +1,12 @@
 using System;
 using UnityEngine;
 
+// Owns the session lifecycle: state, timer and the rules for moving between states.
 public enum SessionState { Ready, Running, Paused, Ended }
 
 public class SessionManager : MonoBehaviour
 {
-    [SerializeField] ShootingController shooting;
+    ShootingController shooting;
     [SerializeField] float duration = 60f;
     [SerializeField] GameObject restartConfirmPanel;
 
@@ -15,6 +16,7 @@ public class SessionManager : MonoBehaviour
     public string SessionId { get; private set; }
     public DateTime StartedAt { get; private set; }
     public bool IsConfirmingRestart => restartConfirmPanel.activeSelf;
+    // Clamped so the HUD never shows a negative time.
     public float TimeLeft => Mathf.Max(0f, duration - Elapsed);
     public event Action SessionEnded;
 
@@ -22,6 +24,7 @@ public class SessionManager : MonoBehaviour
 
     void Awake()
     {
+        shooting = GetComponent<ShootingController>();
         restartConfirmPanel.SetActive(false);
         SetState(SessionState.Ready);
     }
@@ -47,12 +50,15 @@ public class SessionManager : MonoBehaviour
         SetState(SessionState.Running);
     }
 
+    // One button handles both pause and resume.
     public void TogglePause()
     {
         if (State == SessionState.Running) SetState(SessionState.Paused);
         else if (State == SessionState.Paused) SetState(SessionState.Running);
     }
 
+    // Reached from the End button, the time limit, the shot limit or UDP.
+    // The state check makes sure SessionEnded fires only once per session.
     public void End()
     {
         if (State != SessionState.Running && State != SessionState.Paused) return;
@@ -61,6 +67,7 @@ public class SessionManager : MonoBehaviour
         SessionEnded?.Invoke();
     }
 
+    // Restarting an active session discards progress, so pause and ask first.
     public void RequestRestart()
     {
         if (State == SessionState.Ready || State == SessionState.Ended)
@@ -95,6 +102,7 @@ public class SessionManager : MonoBehaviour
         if (shooting.Shots.Count >= shooting.MaxShots) End();
     }
 
+    // Single place that changes state, so shooting is only enabled while Running.
     void SetState(SessionState next)
     {
         State = next;

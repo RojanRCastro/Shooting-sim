@@ -1,0 +1,30 @@
+﻿SHOOTING SESSION REPORT
+Shooter,Shooter 01
+Session ID,976368e6-3732-4e3b-9062-781c04f1385e
+Date,2026-12-28 01:36:22
+Duration (s),4.20
+Status,Shot limit reached
+Scenario,Single circle target, 60 s, 10 shots
+Target zones,r 0.10 m = 10 pts; r 0.25 m = 8 pts; r 0.45 m = 6 pts; r 0.70 m = 4 pts; r 1.00 m = 2 pts
+Total score,62
+Shot count,10
+
+Shot,Time (s),X (m),Y (m),Result,Points
+1,1.05,0.533,-0.688,Hit,2
+2,1.35,0.679,-0.240,Hit,2
+3,1.59,0.504,-0.220,Hit,4
+4,2.06,0.231,-0.045,Hit,8
+5,2.40,0.037,-0.318,Hit,6
+6,2.64,-0.032,-0.103,Hit,8
+7,3.05,-0.080,0.013,Hit,10
+8,3.50,0.056,-0.026,Hit,10
+9,3.95,0.134,-0.172,Hit,8
+10,4.20,-0.431,-0.366,Hit,4
+
+ANALYSIS
+Hits,10
+Misses,0
+Accuracy (%),100.0
+Average points,6.20
+Best shot (pts),10
+Mean distance from centre (m),0.373

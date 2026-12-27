@@ -6,11 +6,17 @@ using UnityEngine.InputSystem;
 [DefaultExecutionOrder(-10)]
 public class AimController : MonoBehaviour
 {
-    [SerializeField] SessionManager session;
+    SessionManager session;
     [SerializeField] Camera cam;
-    [SerializeField] TargetBoard target;
+    TargetBoard target;
     [SerializeField] Transform gunPivot;
     [SerializeField] RectTransform crosshair;
+
+    void Awake()
+    {
+        session = GetComponent<SessionManager>();
+        target = FindAnyObjectByType<TargetBoard>();
+    }
 
     void Update()
     {
@@ -20,6 +26,7 @@ public class AimController : MonoBehaviour
         bool overUI = EventSystem.current != null && EventSystem.current.IsPointerOverGameObject();
         bool aiming = session.State == SessionState.Running && !overUI;
 
+        // Hide the system cursor only while the crosshair replaces it.
         crosshair.gameObject.SetActive(aiming);
         Cursor.visible = !aiming;
         if (!aiming) return;
