@@ -56,4 +56,6 @@ public class ShootingController : MonoBehaviour
         marks.Clear();
         shots.Clear();
     }
+    
+    public void SetMarkVisible(int index, bool visible) => marks[index].SetActive(visible);
 }
