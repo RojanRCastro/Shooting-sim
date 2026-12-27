@@ -11,6 +11,10 @@ public class SessionManager : MonoBehaviour
 
     public SessionState State { get; private set; } = SessionState.Ready;
     public float Elapsed { get; private set; }
+    public string ShooterName => "Shooter 01";
+    public string SessionId { get; private set; }
+    public DateTime StartedAt { get; private set; }
+    public bool IsConfirmingRestart => restartConfirmPanel.activeSelf;
     public float TimeLeft => Mathf.Max(0f, duration - Elapsed);
     public event Action SessionEnded;
 
@@ -37,7 +41,10 @@ public class SessionManager : MonoBehaviour
     // Button handlers
     public void StartSession()
     {
-        if (State == SessionState.Ready) SetState(SessionState.Running);
+        if (State != SessionState.Ready) return;
+        SessionId = Guid.NewGuid().ToString();
+        StartedAt = DateTime.Now;
+        SetState(SessionState.Running);
     }
 
     public void TogglePause()
