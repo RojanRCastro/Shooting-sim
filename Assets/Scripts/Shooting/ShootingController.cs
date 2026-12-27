@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 
 public class ShootingController : MonoBehaviour
@@ -15,7 +16,9 @@ public class ShootingController : MonoBehaviour
     readonly List<GameObject> marks = new List<GameObject>();
 
     public IReadOnlyList<ShotRecord> Shots => shots;
-    public bool CanShoot { get; set; } = true; // the session manager will control this
+    public int MaxShots => maxShots;
+    public bool CanShoot { get; set; }
+    public float SessionTime { get; set; }
     public event Action<ShotRecord> ShotFired;
 
     void Update()
@@ -23,6 +26,7 @@ public class ShootingController : MonoBehaviour
         var mouse = Mouse.current;
         if (mouse == null || !mouse.leftButton.wasPressedThisFrame) return;
         if (!CanShoot || shots.Count >= maxShots) return;
+        if (EventSystem.current != null && EventSystem.current.IsPointerOverGameObject()) return;
 
         Vector2 screen = mouse.position.ReadValue();
         Ray ray = cam.ScreenPointToRay(screen);
@@ -32,7 +36,7 @@ public class ShootingController : MonoBehaviour
         var shot = new ShotRecord
         {
             number = shots.Count + 1,
-            time = Time.timeSinceLevelLoad,
+            time = SessionTime,
             mouse = screen,
             origin = muzzle.position,
             impact = impact,
@@ -43,7 +47,6 @@ public class ShootingController : MonoBehaviour
         Vector3 markPos = impact - target.transform.forward * 0.03f;
         marks.Add(Instantiate(bulletMarkPrefab, markPos, target.transform.rotation));
 
-        Debug.Log($"Shot {shot.number}: {shot.score} pts");
         ShotFired?.Invoke(shot);
     }
 
