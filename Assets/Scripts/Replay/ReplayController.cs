@@ -44,7 +44,7 @@ public class ReplayController : MonoBehaviour
 
         foreach (var shot in shooting.Shots) CreateTrail(shot);
         shotListText.text = string.Join("\n", shooting.Shots.Select(s =>
-            $"#{s.number}   {s.time:0.00}s   {s.score} pts"));
+            $"#{s.number}   {s.time:0.00}s   {(s.score > 0 ? "Hit" : "Miss")}   {s.score} pts"));
         replayTimeText.text = "";
     }
 
@@ -69,6 +69,7 @@ public class ReplayController : MonoBehaviour
         for (int i = 0; i < shots.Count; i++)
         {
             trails[i].enabled = false;
+            trails[i].transform.GetChild(0).gameObject.SetActive(false);
             shooting.SetMarkVisible(i, false);
         }
 
@@ -85,7 +86,11 @@ public class ReplayController : MonoBehaviour
                 float progress = Mathf.Clamp01((clock - shots[i].time) / travelTime);
                 trails[i].enabled = true;
                 trails[i].SetPosition(1, Vector3.Lerp(shots[i].origin, shots[i].impact, progress));
-                if (progress >= 1f) shooting.SetMarkVisible(i, true);
+                if (progress >= 1f)
+                {
+                    shooting.SetMarkVisible(i, true);
+                    trails[i].transform.GetChild(0).gameObject.SetActive(true);
+                }
             }
 
             replayTimeText.text = $"Replay: {Mathf.Min(clock, end):0.0}s";
@@ -103,6 +108,15 @@ public class ReplayController : MonoBehaviour
         trail.SetPosition(0, shot.origin);
         trail.SetPosition(1, shot.impact);
         trails.Add(trail);
+
+        // Number each impact so it can be matched to the shot list
+        var label = new GameObject("Label").AddComponent<TextMeshPro>();
+        label.text = shot.number.ToString();
+        label.fontSize = 1f;
+        label.color = Color.magenta;
+        label.alignment = TextAlignmentOptions.Center;
+        label.transform.position = shot.impact + new Vector3(0f, 0.07f, -0.05f);
+        label.transform.SetParent(trail.transform, true); // destroyed with its trail
     }
 
     void ResetView()
